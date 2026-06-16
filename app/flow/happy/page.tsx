@@ -1,38 +1,39 @@
 "use client";
 
-import { FlowRunner } from "@/components/flow/FlowRunner";
+import { FlowRunner, FlowCtx } from "@/components/flow/FlowRunner";
 import {
-  WelcomeScreen,
-  CountryScreen,
-  VerifyMethodScreen,
-  UAEPassScreen,
-  VerifiedScreen,
-  ReviewDetailsScreen,
-  TaxScreen,
-  ContactScreen,
-  EmploymentScreen,
-  TradingScreen,
-  DisclosuresScreen,
-  BackgroundCheckScreen,
-  AgreementsScreen,
-  AccountApprovedScreen,
+  WelcomeScreen, CountryScreen, VerifyMethodScreen,
+  UAEPassScreen, EFRScreen, UploadDocScreen, VerifiedScreen,
+  ReviewDetailsScreen, TaxScreen, ContactScreen, EmploymentScreen,
+  TradingScreen, DisclosuresScreen, BackgroundCheckScreen,
+  AgreementsScreen, AccountApprovedScreen,
 } from "@/components/flow/screens";
 
-const CUSTOMER = {
+const C = {
   name: "Khalid Saeed Al-Mansoori",
-  firstName: "Khalid",
-  lastName: "Al-Mansoori",
-  dob: "15 March 1992",
-  nationality: "Emirati (UAE)",
+  firstName: "Khalid", lastName: "Al-Mansoori",
+  dob: "15 March 1992", nationality: "Emirati (UAE)",
   documentNumber: "784-1992-1234567-8",
   address: "Villa 12, Al Barsha 2, Dubai, UAE",
-  email: "khalid.almansoori@example.ae",
-  phone: "+971 50 123 4567",
+  email: "khalid.almansoori@example.ae", phone: "+971 50 123 4567",
   taxId: "784-1992-1234567-8",
   employer: "Majid Al Futtaim Group",
-  income: "AED 360,000 / year (approx. USD 98,000)",
+  income: "AED 360,000 / year (~USD 98,000)",
   accountNumber: "280862283",
 };
+
+function authScreen(ctx: FlowCtx) {
+  if (ctx.verifyMethod === "uaepass") return <UAEPassScreen />;
+  if (ctx.verifyMethod === "efr") return <EFRScreen />;
+  return <UploadDocScreen ctx={ctx} />;
+}
+
+function authTitle(ctx: FlowCtx) {
+  if (ctx.verifyMethod === "uaepass") return "UAE PASS authentication";
+  if (ctx.verifyMethod === "efr") return "Face recognition scan";
+  if (ctx.verifyMethod === "emirates_id") return "Upload Emirates ID";
+  return "Upload passport";
+}
 
 export default function HappyFlow() {
   return (
@@ -40,93 +41,49 @@ export default function HappyFlow() {
       scenarioLabel="Scenario 1 — Happy Flow · All Clear"
       scenarioHref="/scenario/happy"
       steps={[
-        {
-          title: "Welcome",
-          nextLabel: "Get started",
-          screen: <WelcomeScreen name={CUSTOMER.name} />,
-        },
-        {
-          title: "Country of residence",
-          screen: <CountryScreen />,
-        },
+        { title: "Welcome", nextLabel: "Get started", screen: () => <WelcomeScreen name={C.name} /> },
+        { title: "Country of residence", screen: () => <CountryScreen /> },
         {
           title: "Identity verification",
-          screen: <VerifyMethodScreen />,
+          nextLabel: "Continue",
+          canAdvance: () => true,
+          screen: (ctx: import("@/components/flow/FlowRunner").FlowCtx) => <VerifyMethodScreen ctx={ctx} />,
         },
-        {
-          title: "UAE PASS authentication",
-          screen: <UAEPassScreen />,
-        },
-        {
-          title: "Identity verified",
-          nextLabel: "Review my details",
-          screen: <VerifiedScreen method="UAE PASS" />,
-        },
+        { title: "", screen: (ctx: import("@/components/flow/FlowRunner").FlowCtx) => authScreen(ctx), nextLabel: "Next" },
+        { title: "Identity verified", nextLabel: "Review my details", screen: (ctx: import("@/components/flow/FlowRunner").FlowCtx) => <VerifiedScreen ctx={ctx} /> },
         {
           title: "Review details",
-          screen: (
-            <ReviewDetailsScreen
-              firstName={CUSTOMER.firstName}
-              lastName={CUSTOMER.lastName}
-              dob={CUSTOMER.dob}
-              nationality={CUSTOMER.nationality}
-              documentNumber={CUSTOMER.documentNumber}
-              address={CUSTOMER.address}
-            />
+          screen: () => (
+            <ReviewDetailsScreen firstName={C.firstName} lastName={C.lastName}
+              dob={C.dob} nationality={C.nationality}
+              documentNumber={C.documentNumber} address={C.address} />
           ),
         },
-        {
-          title: "Tax identification",
-          screen: <TaxScreen taxId={CUSTOMER.taxId} />,
-        },
-        {
-          title: "Contact details",
-          screen: <ContactScreen email={CUSTOMER.email} phone={CUSTOMER.phone} />,
-        },
-        {
-          title: "Employment & income",
-          screen: <EmploymentScreen employer={CUSTOMER.employer} income={CUSTOMER.income} />,
-        },
-        {
-          title: "Investment experience",
-          screen: <TradingScreen />,
-        },
-        {
-          title: "Regulatory disclosures",
-          nextLabel: "Run background check",
-          screen: <DisclosuresScreen />,
-        },
+        { title: "Tax identification", screen: () => <TaxScreen taxId={C.taxId} /> },
+        { title: "Contact details", screen: () => <ContactScreen email={C.email} phone={C.phone} /> },
+        { title: "Employment & income", screen: () => <EmploymentScreen employer={C.employer} income={C.income} /> },
+        { title: "Investment experience", screen: () => <TradingScreen /> },
+        { title: "Regulatory disclosures", nextLabel: "Run background check", screen: () => <DisclosuresScreen /> },
         {
           title: "Background check",
           nextLabel: "Review agreements",
-          screen: (
-            <BackgroundCheckScreen
-              checkResults={{
-                ofac: "clear",
-                pep: "clear",
-                aml: "clear",
-                adverse: "clear",
-              }}
-            />
+          screen: () => (
+            <BackgroundCheckScreen checkResults={{ ofac:"clear", pep:"clear", aml:"clear", adverse:"clear" }} />
           ),
         },
         {
           title: "Agreements",
           nextLabel: "Submit application",
-          screen: (
-            <AgreementsScreen
-              name={CUSTOMER.name}
-              dob={CUSTOMER.dob}
-              taxId={CUSTOMER.taxId}
-              address={CUSTOMER.address}
-            />
+          screen: () => (
+            <AgreementsScreen name={C.name} dob={C.dob} taxId={C.taxId} address={C.address} />
           ),
         },
-        {
-          title: "Account approved",
-          screen: <AccountApprovedScreen accountNumber={CUSTOMER.accountNumber} name={CUSTOMER.name} />,
-        },
-      ]}
+        { title: "Account approved", screen: () => <AccountApprovedScreen accountNumber={C.accountNumber} name={C.name} /> },
+      ].map((s) => ({
+        ...s,
+        title: s.title || "",
+        screen: s.screen,
+      }))}
     />
   );
 }

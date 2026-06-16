@@ -84,14 +84,21 @@ export function BottomBar({ children }: { children: ReactNode }) {
 export function NextBtn({
   label = "Continue",
   onClick,
+  disabled,
 }: {
   label?: string;
   onClick: () => void;
+  disabled?: boolean;
 }) {
   return (
     <button
       onClick={onClick}
-      className="w-full bg-black text-white font-bold rounded-full py-4 text-sm tracking-wide active:scale-95 transition-transform"
+      disabled={disabled}
+      className={`w-full font-bold rounded-full py-4 text-sm tracking-wide transition-all ${
+        disabled
+          ? "bg-gray-200 text-gray-400 cursor-not-allowed"
+          : "bg-black text-white active:scale-95"
+      }`}
     >
       {label}
     </button>

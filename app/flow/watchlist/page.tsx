@@ -1,38 +1,32 @@
 "use client";
 
-import { FlowRunner } from "@/components/flow/FlowRunner";
+import { FlowRunner, FlowCtx } from "@/components/flow/FlowRunner";
 import {
-  WelcomeScreen,
-  CountryScreen,
-  VerifyMethodScreen,
-  UAEPassScreen,
-  VerifiedScreen,
-  ReviewDetailsScreen,
-  TaxScreen,
-  ContactScreen,
-  EmploymentScreen,
-  TradingScreen,
-  DisclosuresScreen,
-  BackgroundCheckScreen,
-  EDDScreen,
-  ManualReviewScreen,
+  WelcomeScreen, CountryScreen, VerifyMethodScreen,
+  UAEPassScreen, EFRScreen, UploadDocScreen, VerifiedScreen,
+  ReviewDetailsScreen, TaxScreen, ContactScreen, EmploymentScreen,
+  TradingScreen, DisclosuresScreen, BackgroundCheckScreen,
+  EDDScreen, ManualReviewScreen,
 } from "@/components/flow/screens";
 
-const CUSTOMER = {
+const C = {
   name: "Priya Arjun Nair",
-  firstName: "Priya",
-  lastName: "Nair",
-  dob: "22 July 1988",
-  nationality: "Indian (IND)",
+  firstName: "Priya", lastName: "Nair",
+  dob: "22 July 1988", nationality: "Indian (IND)",
   documentNumber: "784-1988-7654321-2",
   address: "Flat 4B, Marina Towers, Dubai, UAE",
-  email: "priya.nair@example.in",
-  phone: "+91 98765 43210",
+  email: "priya.nair@example.in", phone: "+91 98765 43210",
   taxId: "784-1988-7654321-2",
   employer: "Emirates Investment Authority",
-  income: "AED 480,000 / year (approx. USD 130,000)",
+  income: "AED 480,000 / year (~USD 130,000)",
   accountNumber: "282976320",
 };
+
+function authScreen(ctx: FlowCtx) {
+  if (ctx.verifyMethod === "uaepass") return <UAEPassScreen />;
+  if (ctx.verifyMethod === "efr") return <EFRScreen />;
+  return <UploadDocScreen ctx={ctx} />;
+}
 
 export default function WatchlistFlow() {
   return (
@@ -40,90 +34,39 @@ export default function WatchlistFlow() {
       scenarioLabel="Scenario 2 — Watchlist Consider · EDD Required"
       scenarioHref="/scenario/watchlist"
       steps={[
-        {
-          title: "Welcome",
-          nextLabel: "Get started",
-          screen: <WelcomeScreen name={CUSTOMER.name} />,
-        },
-        {
-          title: "Country of residence",
-          screen: <CountryScreen />,
-        },
+        { title: "Welcome", nextLabel: "Get started", screen: () => <WelcomeScreen name={C.name} /> },
+        { title: "Country of residence", screen: () => <CountryScreen /> },
         {
           title: "Identity verification",
-          screen: <VerifyMethodScreen />,
+          canAdvance: () => true,
+          screen: (ctx: import("@/components/flow/FlowRunner").FlowCtx) => <VerifyMethodScreen ctx={ctx} />,
         },
-        {
-          title: "UAE PASS authentication",
-          screen: <UAEPassScreen />,
-        },
-        {
-          title: "Identity verified",
-          nextLabel: "Review my details",
-          screen: <VerifiedScreen method="UAE PASS" />,
-        },
+        { title: "", screen: (ctx: import("@/components/flow/FlowRunner").FlowCtx) => authScreen(ctx), nextLabel: "Next" },
+        { title: "Identity verified", nextLabel: "Review my details", screen: (ctx: import("@/components/flow/FlowRunner").FlowCtx) => <VerifiedScreen ctx={ctx} /> },
         {
           title: "Review details",
-          screen: (
-            <ReviewDetailsScreen
-              firstName={CUSTOMER.firstName}
-              lastName={CUSTOMER.lastName}
-              dob={CUSTOMER.dob}
-              nationality={CUSTOMER.nationality}
-              documentNumber={CUSTOMER.documentNumber}
-              address={CUSTOMER.address}
-            />
+          screen: () => (
+            <ReviewDetailsScreen firstName={C.firstName} lastName={C.lastName}
+              dob={C.dob} nationality={C.nationality}
+              documentNumber={C.documentNumber} address={C.address} />
           ),
         },
-        {
-          title: "Tax identification",
-          screen: <TaxScreen taxId={CUSTOMER.taxId} />,
-        },
-        {
-          title: "Contact details",
-          screen: <ContactScreen email={CUSTOMER.email} phone={CUSTOMER.phone} />,
-        },
-        {
-          title: "Employment & income",
-          screen: <EmploymentScreen employer={CUSTOMER.employer} income={CUSTOMER.income} />,
-        },
-        {
-          title: "Investment experience",
-          screen: <TradingScreen />,
-        },
-        {
-          title: "Regulatory disclosures",
-          nextLabel: "Run background check",
-          screen: <DisclosuresScreen />,
-        },
+        { title: "Tax identification", screen: () => <TaxScreen taxId={C.taxId} /> },
+        { title: "Contact details", screen: () => <ContactScreen email={C.email} phone={C.phone} /> },
+        { title: "Employment & income", screen: () => <EmploymentScreen employer={C.employer} income={C.income} /> },
+        { title: "Investment experience", screen: () => <TradingScreen /> },
+        { title: "Regulatory disclosures", nextLabel: "Run background check", screen: () => <DisclosuresScreen /> },
         {
           title: "Background check",
           nextLabel: "Provide additional information",
-          screen: (
-            <BackgroundCheckScreen
-              checkResults={{
-                ofac: "clear",
-                pep: "consider",
-                aml: "consider",
-                adverse: "consider",
-              }}
-            />
+          screen: () => (
+            <BackgroundCheckScreen checkResults={{ ofac:"clear", pep:"consider", aml:"consider", adverse:"consider" }} />
           ),
         },
-        {
-          title: "Enhanced Due Diligence",
-          nextLabel: "Submit EDD documents",
-          screen: <EDDScreen name={CUSTOMER.name} />,
-        },
+        { title: "Enhanced Due Diligence", nextLabel: "Submit EDD documents", screen: () => <EDDScreen name={C.name} /> },
         {
           title: "Application submitted",
-          screen: (
-            <ManualReviewScreen
-              accountNumber={CUSTOMER.accountNumber}
-              name={CUSTOMER.name}
-              reason="watchlist"
-            />
-          ),
+          screen: () => <ManualReviewScreen accountNumber={C.accountNumber} name={C.name} reason="watchlist" />,
         },
       ]}
     />

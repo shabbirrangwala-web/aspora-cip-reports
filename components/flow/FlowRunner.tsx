@@ -1,13 +1,19 @@
 "use client";
 
-import { useState, ReactNode } from "react";
+import { useState, ReactNode, useCallback } from "react";
 import Link from "next/link";
 import { TopBar, BottomBar, NextBtn } from "./Shell";
 
 export interface FlowStep {
   title: string;
-  screen: ReactNode;
+  screen: (ctx: FlowCtx) => ReactNode;
   nextLabel?: string;
+  canAdvance?: (ctx: FlowCtx) => boolean;
+}
+
+export interface FlowCtx {
+  verifyMethod: string;
+  setVerifyMethod: (m: string) => void;
 }
 
 export function FlowRunner({
@@ -20,16 +26,19 @@ export function FlowRunner({
   scenarioHref: string;
 }) {
   const [index, setIndex] = useState(0);
+  const [verifyMethod, setVerifyMethod] = useState("uaepass");
+
+  const ctx: FlowCtx = { verifyMethod, setVerifyMethod };
   const step = steps[index];
   const isLast = index === steps.length - 1;
   const progress = (index + 1) / steps.length;
+  const canAdvance = step.canAdvance ? step.canAdvance(ctx) : true;
 
   return (
     <div className="min-h-screen bg-gray-100">
-      {/* Outer centering wrapper */}
       <div className="flex justify-center">
         <div className="relative w-full max-w-[430px] bg-white min-h-screen shadow-xl">
-          {/* Scenario label ribbon */}
+          {/* Scenario ribbon */}
           <div className="bg-gray-900 text-white text-xs font-bold text-center py-1.5 tracking-wide no-print">
             {scenarioLabel}
           </div>
@@ -42,12 +51,8 @@ export function FlowRunner({
             total={steps.length}
           />
 
-          {/* Screen content */}
-          <div className="pb-40">
-            {step.screen}
-          </div>
+          <div className="pb-40">{step.screen(ctx)}</div>
 
-          {/* Bottom nav */}
           <BottomBar>
             {isLast ? (
               <div className="flex flex-col gap-2">
@@ -67,7 +72,8 @@ export function FlowRunner({
             ) : (
               <NextBtn
                 label={step.nextLabel ?? "Continue"}
-                onClick={() => setIndex((i) => i + 1)}
+                onClick={() => canAdvance && setIndex((i) => i + 1)}
+                disabled={!canAdvance}
               />
             )}
           </BottomBar>
