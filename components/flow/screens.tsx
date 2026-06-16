@@ -53,12 +53,13 @@ export function CountryScreen() {
             <div className="w-2 h-2 bg-white rounded-full" />
           </div>
         </div>
-        {["🇬🇧 United Kingdom", "🇸🇬 Singapore", "🇮🇳 India"].map((c) => (
-          <div key={c} className="border border-gray-200 rounded-2xl px-5 py-4 flex items-center gap-4 opacity-40">
-            <span className="text-2xl">{c.split(" ")[0]}</span>
-            <p className="font-medium text-gray-700">{c.split(" ").slice(1).join(" ")}</p>
+        <div className="border border-gray-200 rounded-2xl px-5 py-4 flex items-center gap-4 opacity-40">
+          <span className="text-3xl">🇬🇧</span>
+          <div className="flex-1">
+            <p className="font-medium text-gray-700">United Kingdom</p>
+            <p className="text-xs text-gray-400">England · Scotland · Wales · N. Ireland</p>
           </div>
-        ))}
+        </div>
       </div>
       <InfoBox>
         🇦🇪 <strong>UAE residents</strong> can verify their identity instantly using <strong>UAE PASS</strong> — the government digital identity platform — or by uploading a physical document.
@@ -662,34 +663,76 @@ export function AccountApprovedScreen({ accountNumber, name }: { accountNumber: 
   );
 }
 
-/* ─── 14b/c. Manual Review ─── */
-export function ManualReviewScreen({ accountNumber, name, reason }: {
+/* ─── 14b/c. Account Opened — Consider Cleared ─── */
+export function ConsiderClearedScreen({ accountNumber, name, reason }: {
   accountNumber: string; name: string; reason: "watchlist" | "identity";
 }) {
+  const isWatchlist = reason === "watchlist";
+  const tag = isWatchlist ? "Watchlist Consider — Cleared" : "Identity Consider — Cleared";
+  const tagColor = isWatchlist ? "text-amber-700 bg-amber-100 border-amber-300" : "text-red-700 bg-red-100 border-red-300";
+  const eddSummary = isWatchlist
+    ? "Enhanced Due Diligence (EDD) completed. All watchlist hits investigated and confirmed as false positives — non-matching DOB and address history. No sanctions risk identified."
+    : "Manual document review completed. Specialist confirmed biometric match on re-submitted documents. OCR error on original scan identified and resolved.";
+  const approvedBy = isWatchlist
+    ? "Mohammed Al-Zarooni (AMLCO, Aspora)"
+    : "Aisha Khalid (Compliance Analyst, Aspora)";
+
   return (
     <Body>
-      <div className="flex flex-col items-center justify-center min-h-[60vh] text-center">
-        <div className="w-24 h-24 rounded-full bg-amber-100 flex items-center justify-center mb-6">
-          <Clock size={48} className="text-amber-600" />
+      <div className="flex flex-col items-center min-h-[65vh] pt-4">
+        {/* Status */}
+        <div className="w-20 h-20 rounded-full bg-green-100 flex items-center justify-center mb-4">
+          <CheckCircle size={42} className="text-green-600" />
         </div>
-        <p className="text-xs font-bold uppercase tracking-widest text-amber-600 mb-2">Under Review</p>
-        <h1 className="text-2xl font-extrabold text-gray-900 mb-2">Application submitted</h1>
-        <p className="text-sm text-gray-500 max-w-xs mb-8">
-          {reason === "watchlist"
-            ? "Undergoing Enhanced Due Diligence. We'll be in touch within 1–2 business days."
-            : "Re-submitted documents are under manual review. We'll be in touch within 1–2 business days."}
-        </p>
-        <div className="w-full bg-gray-50 border border-gray-200 rounded-2xl p-5 text-left space-y-0">
+        <p className="text-xs font-bold uppercase tracking-widest text-green-600 mb-1">Account Opened</p>
+        <h1 className="text-2xl font-extrabold text-gray-900 mb-1 text-center">Application approved</h1>
+        <span className={`text-xs font-bold px-3 py-1 rounded-full border ${tagColor} mb-5`}>{tag}</span>
+
+        {/* Account details */}
+        <div className="w-full bg-gray-50 border border-gray-200 rounded-2xl p-5 mb-4 space-y-0">
           <DataRow label="Account number" value={accountNumber} />
           <DataRow label="Applicant" value={name} />
-          <DataRow label="Account status" value="PENDING — Manual review" />
-          <DataRow
-            label="Review reason"
-            value={reason === "watchlist" ? "Watchlist Consider — EDD required" : "Identity Consider — Document re-review"}
-          />
-          <DataRow label="Estimated timeline" value="1–2 business days" />
-          <DataRow label="Compliance contact" value="compliance@aspora.ae" />
-          <DataRow label="Approval status" value="Pending — awaiting AMLCO sign-off" />
+          <DataRow label="Account status" value="ACTIVE" />
+          <DataRow label="KYC result" value={tag} />
+          <DataRow label="Approved by" value={approvedBy} />
+        </div>
+
+        {/* Key principle box */}
+        <div className="w-full bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-4">
+          <p className="text-xs font-bold text-amber-800 uppercase tracking-wide mb-2">How Consider cases work</p>
+          <p className="text-xs text-amber-900 leading-relaxed">
+            <strong>Only customers cleared by Aspora's compliance team are sent to Alpaca.</strong>{" "}
+            "Cleared" includes Consider cases resolved via EDD or manual review.{" "}
+            True fails are rejected by Aspora and never reach Alpaca.
+          </p>
+        </div>
+
+        {/* EDD / review summary */}
+        <div className="w-full bg-white border border-gray-200 rounded-2xl p-4 mb-4">
+          <p className="text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">
+            {isWatchlist ? "EDD Summary" : "Manual Review Summary"}
+          </p>
+          <p className="text-xs text-gray-700 leading-relaxed mb-3">{eddSummary}</p>
+          <p className="text-xs text-gray-500">
+            The full structured CIP data — including the original Consider results and all EDD/review decisions —
+            has been transmitted to Alpaca so their compliance team can audit the approval decision Aspora made.
+          </p>
+        </div>
+
+        <div className="w-full border border-gray-200 rounded-2xl p-4 bg-gray-50">
+          <p className="text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">What Alpaca receives</p>
+          {[
+            "Account creation payload",
+            `CIP results — including ${isWatchlist ? "watchlist consider + records" : "document & photo consider + scores"}`,
+            "EDD / manual review outcome",
+            "approval_status: approved",
+            "approved_reason with full audit narrative",
+          ].map((item) => (
+            <div key={item} className="flex items-start gap-2 py-1">
+              <CheckCircle size={13} className="text-green-600 shrink-0 mt-0.5" />
+              <span className="text-xs text-gray-700">{item}</span>
+            </div>
+          ))}
         </div>
       </div>
     </Body>

@@ -6,7 +6,7 @@ import {
   UAEPassScreen, EFRScreen, UploadDocScreen, VerifiedScreen,
   ReviewDetailsScreen, TaxScreen, ContactScreen, EmploymentScreen,
   TradingScreen, DisclosuresScreen, BackgroundCheckScreen,
-  EDDScreen, ManualReviewScreen,
+  EDDScreen, ConsiderClearedScreen,
 } from "@/components/flow/screens";
 
 const C = {
@@ -66,7 +66,7 @@ export default function WatchlistFlow() {
         { title: "Enhanced Due Diligence", nextLabel: "Submit EDD documents", screen: () => <EDDScreen name={C.name} /> },
         {
           title: "Application submitted",
-          screen: () => <ManualReviewScreen accountNumber={C.accountNumber} name={C.name} reason="watchlist" />,
+          screen: () => <ConsiderClearedScreen accountNumber={C.accountNumber} name={C.name} reason="watchlist" />,
         },
       ]}
     />

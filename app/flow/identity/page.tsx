@@ -6,7 +6,7 @@ import {
   UAEPassScreen, EFRScreen, UploadDocScreen, VerifiedScreen,
   ReviewDetailsScreen, TaxScreen, ContactScreen, EmploymentScreen,
   TradingScreen, DisclosuresScreen, BackgroundCheckScreen,
-  IdentityReviewScreen, ManualReviewScreen,
+  IdentityReviewScreen, ConsiderClearedScreen,
 } from "@/components/flow/screens";
 
 const C = {
@@ -69,7 +69,7 @@ export default function IdentityFlow() {
         { title: "Document re-submission", nextLabel: "Submit for review", screen: () => <IdentityReviewScreen name={C.name} /> },
         {
           title: "Application submitted",
-          screen: () => <ManualReviewScreen accountNumber={C.accountNumber} name={C.name} reason="identity" />,
+          screen: () => <ConsiderClearedScreen accountNumber={C.accountNumber} name={C.name} reason="identity" />,
         },
       ]}
     />
