@@ -697,42 +697,12 @@ export function ConsiderClearedScreen({ accountNumber, name, reason }: {
           <DataRow label="Approved by" value={approvedBy} />
         </div>
 
-        {/* Key principle box */}
-        <div className="w-full bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-4">
-          <p className="text-xs font-bold text-amber-800 uppercase tracking-wide mb-2">How Consider cases work</p>
-          <p className="text-xs text-amber-900 leading-relaxed">
-            <strong>Only customers cleared by Aspora's compliance team are sent to Alpaca.</strong>{" "}
-            "Cleared" includes Consider cases resolved via EDD or manual review.{" "}
-            True fails are rejected by Aspora and never reach Alpaca.
-          </p>
-        </div>
-
         {/* EDD / review summary */}
         <div className="w-full bg-white border border-gray-200 rounded-2xl p-4 mb-4">
           <p className="text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">
             {isWatchlist ? "EDD Summary" : "Manual Review Summary"}
           </p>
-          <p className="text-xs text-gray-700 leading-relaxed mb-3">{eddSummary}</p>
-          <p className="text-xs text-gray-500">
-            The full structured CIP data — including the original Consider results and all EDD/review decisions —
-            has been transmitted to Alpaca so their compliance team can audit the approval decision Aspora made.
-          </p>
-        </div>
-
-        <div className="w-full border border-gray-200 rounded-2xl p-4 bg-gray-50">
-          <p className="text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">What Alpaca receives</p>
-          {[
-            "Account creation payload",
-            `CIP results — including ${isWatchlist ? "watchlist consider + records" : "document & photo consider + scores"}`,
-            "EDD / manual review outcome",
-            "approval_status: approved",
-            "approved_reason with full audit narrative",
-          ].map((item) => (
-            <div key={item} className="flex items-start gap-2 py-1">
-              <CheckCircle size={13} className="text-green-600 shrink-0 mt-0.5" />
-              <span className="text-xs text-gray-700">{item}</span>
-            </div>
-          ))}
+          <p className="text-xs text-gray-700 leading-relaxed">{eddSummary}</p>
         </div>
       </div>
     </Body>

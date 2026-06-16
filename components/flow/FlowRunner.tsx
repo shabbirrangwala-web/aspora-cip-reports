@@ -55,20 +55,12 @@ export function FlowRunner({
 
           <BottomBar>
             {isLast ? (
-              <div className="flex flex-col gap-2">
-                <Link
-                  href={scenarioHref}
-                  className="w-full bg-black text-white font-bold rounded-full py-4 text-sm tracking-wide text-center block"
-                >
-                  View Full API Report
-                </Link>
-                <Link
-                  href="/"
-                  className="w-full border border-gray-300 text-gray-700 font-semibold rounded-full py-3.5 text-sm text-center block"
-                >
-                  ← All Scenarios
-                </Link>
-              </div>
+              <Link
+                href="/"
+                className="w-full bg-black text-white font-bold rounded-full py-4 text-sm tracking-wide text-center block"
+              >
+                Back to home
+              </Link>
             ) : (
               <NextBtn
                 label={step.nextLabel ?? "Continue"}
